@@ -1,17 +1,8 @@
 FROM python:3.11-slim
-
-# Указываем WORKDIR
 WORKDIR /app
-
-# Безопасность: запуск не от root
-RUN useradd -m appuser
+# Установка curl для проверки здоровья и базовый hardening
+RUN apt-get update && apt-get install -y --no-install-recommends curl     && rm -rf /var/lib/apt/lists/*     && useradd -m appuser [cite: 73, 127]
 USER appuser
-
-# Копируем код
 COPY --chown=appuser:appuser app.py .
-
-# Документируем порт
 EXPOSE 8080
-
-# Запуск приложения
 CMD ["python", "app.py"]

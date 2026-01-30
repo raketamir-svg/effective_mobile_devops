@@ -1,28 +1,46 @@
-
-
 services:
   backend:
     build: ./backend
-    container_name: em_backend_container # Понятное имя
+    container_name: em_backend
     restart: always
-    # Порт 8080 НЕ публикуется наружу
+    # Ограничение ресурсов 
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    # Проверка работоспособности (Healthcheck)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    # Базовый Hardening [cite: 124-127]
+    security_opt:
+      - no-new-privileges:true
     networks:
-      - em_internal_net
+      - em_net
 
   nginx:
     image: nginx:stable-alpine
-    container_name: em_nginx_container # Понятное имя
+    container_name: em_nginx
     restart: always
     ports:
-      - "80:80" # Только порт 80 проброшен на хост
+      - "80:80" # [cite: 39]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 128M
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro # Подключение конфига
+      # Модульное подключение конфига [cite: 22, 32]
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy # Запуск Nginx только после готовности Backend
     networks:
-      - em_internal_net
+      - em_net
 
 networks:
-  # Отдельная docker-сеть
-  em_internal_net:
+  em_net:
     driver: bridge

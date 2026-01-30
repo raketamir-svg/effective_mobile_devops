@@ -1,22 +1,15 @@
-# Effective Mobile DevOps Task
+# Effective Mobile DevOps Project (Production Ready)
 
-## Описание проекта
-Реализация связки Nginx (Reverse Proxy) и Python Backend в изолированных Docker-контейнерах [cite: 5-6, 113].
+## Особенности реализации
+Проект доработан с учетом эксплуатационных требований:
+* **Healthchecks**: Настроены проверки состояния сервисов для стабильного старта[cite: 112].
+* **Resource Limits**: Установлены лимиты CPU и RAM для предотвращения сбоев хоста.
+* **Security Hardening**: Контейнеры работают от не-root пользователя, ограничены привилегии [cite: 124-127].
+* **Modular Nginx**: Конфигурация вынесена в `conf.d`, сохраняя базовые настройки образа[cite: 22].
 
-## Архитектура
-* **Backend**: Python http.server на порту 8080 (доступен только внутри сети Docker) [cite: 10, 16-17].
-* **Nginx**: Принимает запросы на порту 80 и проксирует их на backend [cite: 18-21].
+## Схема взаимодействия
+User -> Nginx (80) -> Docker Network -> Backend (8080) [cite: 60, 113]
 
-## Инструкция по запуску [cite: 111]
-1. Установите Docker и Docker Compose.
-2. Запустите проект командой:
-   ```bash
-   docker compose up -d --build
-   ```
-
-## Проверка работоспособности [cite: 112]
-Выполните команду:
-```bash
-curl http://localhost
-```
-Ожидаемый ответ: "Hello from Effective Mobile!" [cite: 45]
+## Запуск и проверка
+1. `docker compose up -d --build`
+2. `curl http://localhost`
